@@ -4,6 +4,9 @@ Some questions need several documents, and the second one can only be found afte
 adds that ability to an existing [BGE-M3](https://huggingface.co/BAAI/bge-m3) vector index. The index is not
 rebuilt and no LLM is called. Only a small adapter on the query side is trained (5.1M weights, about 20 MB).
 
+**Why it is useful:** its average recall matches HippoRAG 2, which spends 12.2M tokens of a 70B LLM to index one
+11,656-passage corpus. L0-Fork spends none, and answers in about 0.2 s with 2.4 GB of memory on a consumer GPU.
+
 ![The L0-Fork method](figures/method.png)
 
 ## How it works
@@ -36,13 +39,42 @@ identical inputs (96 two-chain questions) this repository gives the same top 5 a
 loss match too. The
 training script here has only been run as a short smoke test, not to the end.
 
-This is not state of the art. Published R@5 on the same question sets:
+## Accuracy against cost
 
-| | MuSiQue | 2Wiki | HotpotQA | Note |
-|---|---|---|---|---|
-| [HippoRAG 2](https://arxiv.org/abs/2502.14802) | 74.7 | 90.4 | 96.3 | builds a graph with a 70B LLM |
-| [OPST](https://arxiv.org/abs/2610.40409) | 73.5 | | | also a query-side adapter |
-| [RDR-8B](https://huggingface.co/UKPLab/RDR-8B) | 80.1 | | | 8B retriever |
+R@5 on the same questions and corpora. Other rows are published numbers. LLM tokens are for indexing the MuSiQue
+corpus of 11,656 passages.
+
+| | Average R@5 | MuSiQue | 2Wiki | HotpotQA | LLM tokens to index | Retrieval model |
+|---|---|---|---|---|---|---|
+| BGE-M3, one search | 70.1 | 53.8 | 71.3 | 85.2 | 0 | 0.6B |
+| NV-Embed-v2, one search | 80.2 | 69.7 | 76.5 | 94.5 | 0 | 7B |
+| [HippoRAG 2](https://arxiv.org/abs/2502.14802) | 87.1 | 74.7 | 90.4 | 96.3 | 12.2M (70B LLM) | 7B, plus a 70B LLM per question |
+| **L0-Fork** | **87.5** | **74.8** | **94.2** | **93.3** | **0** | **0.6B + 5.1M adapter** |
+| [PropRAG](https://arxiv.org/abs/2504.18070) | 89.9 | 78.3 | 94.1 | 97.4 | 21.1M (70B LLM) | 7B |
+| [HyperAddress](https://arxiv.org/abs/2610.35412) | 93.0 | 82.9 | 97.6 | 98.4 | 2.9M (27B LLM) | 7B + 4B |
+
+Two more retrievers use no LLM tokens, with published numbers on MuSiQue only:
+[OPST](https://arxiv.org/abs/2610.40409) (73.5, a 0.6B encoder with LoRA) and
+[RDR-8B](https://huggingface.co/UKPLab/RDR-8B) (80.1, an 8B model).
+
+Measured with `scripts/benchmark.py` on an RTX 5060 Ti 16 GB, MuSiQue corpus, one question at a time:
+
+| | |
+|---|---|
+| Index build, plain BGE-M3 | 28 s for 11,656 passages |
+| Time per question | 213 ms with 2 beams, 127 ms with 1 beam (one BGE-M3 search: 15 ms) |
+| GPU memory while searching | 2.4 GB |
+
+**What makes it light**
+
+- **An existing BGE-M3 index keeps working.** Passages keep one vector each and are never encoded again. The adapter
+  can be replaced without touching them.
+- **No text is generated**, neither when indexing nor when searching.
+- **Half the network is shared.** The three branches run layers 0–11 once, so one hop costs 48 layer passes instead
+  of the 72 that three separate encoders would need.
+
+**What it does not claim.** The most accurate systems here still use an LLM to build the index. OPST is just as
+light and very close on MuSiQue, so the zero-token setup is not new by itself.
 
 ## Do the three branches help?
 
@@ -120,4 +152,5 @@ python scripts/train.py --musique data/musique/musique_ans_v1.0_train.jsonl --ou
 | `l0fork/loss.py` | matching gold passages to branches, and the training loss |
 | `l0fork/states.py` | training examples |
 | `l0fork/data.py` | loading MuSiQue and the HippoRAG 2 sets |
+| `scripts/benchmark.py` | index time, time per question and memory |
 | `figures/make_method_figure.py` | draws the figure above |
