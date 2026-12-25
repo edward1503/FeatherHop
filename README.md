@@ -36,13 +36,12 @@ passages in the top 5. C@5 is the share of questions with *all* gold passages in
 
 These come from this code and **one training seed**. The adapter was trained with the original research code. On
 identical inputs (96 two-chain questions) this repository gives the same top 5 as that code, and the query vectors and
-loss match too. The
-training script here has only been run as a short smoke test, not to the end.
+loss match too. The training script here has only been run as a short smoke test, not to the end.
 
 ## Accuracy against cost
 
-R@5 on the same questions and corpora. Other rows are published numbers. LLM tokens are for indexing the MuSiQue
-corpus of 11,656 passages.
+R@5 on the same questions and corpora. The BGE-M3 and L0-Fork rows were measured here, the others are published
+numbers. LLM tokens are for indexing the MuSiQue corpus (input plus output, output only for HyperAddress).
 
 | | Average R@5 | MuSiQue | 2Wiki | HotpotQA | LLM tokens to index | Retrieval model |
 |---|---|---|---|---|---|---|
@@ -53,7 +52,7 @@ corpus of 11,656 passages.
 | [PropRAG](https://arxiv.org/abs/2504.18070) | 89.9 | 78.3 | 94.1 | 97.4 | 21.1M (70B LLM) | 7B |
 | [HyperAddress](https://arxiv.org/abs/2610.35412) | 93.0 | 82.9 | 97.6 | 98.4 | 2.9M (27B LLM) | 7B + 4B |
 
-Two more retrievers use no LLM tokens, with published numbers on MuSiQue only:
+Two more retrievers use no LLM tokens. On MuSiQue they report:
 [OPST](https://arxiv.org/abs/2610.40409) (73.5, a 0.6B encoder with LoRA) and
 [RDR-8B](https://huggingface.co/UKPLab/RDR-8B) (80.1, an 8B model).
 
