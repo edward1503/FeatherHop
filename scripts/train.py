@@ -1,6 +1,6 @@
 """Train the adapter on MuSiQue. The backbone and the index stay frozen.
 
-    python scripts/train.py --musique data/musique/musique_ans_v1.0_train.jsonl --out checkpoints/l0fork.pt
+    python scripts/train.py --musique data/musique/musique_ans_v1.0_train.jsonl --out checkpoints/featherhop.pt
 """
 import argparse
 import math
@@ -14,13 +14,13 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from l0fork import FrozenEncoder, L0Fork  # noqa: E402
-from l0fork.data import Embedded, embed, load_musique, split_by_component, with_own_passages  # noqa: E402
-from l0fork.encoder import compute_dtype  # noqa: E402
-from l0fork.loss import set_covering_loss  # noqa: E402
-from l0fork.metrics import recall_and_coverage  # noqa: E402
-from l0fork.search import branch_scores, multi_hop_search  # noqa: E402
-from l0fork.states import State, gold_prefix_states, joined_question_states, rollout_states, single_hop_states  # noqa: E402
+from featherhop import FrozenEncoder, FeatherHop  # noqa: E402
+from featherhop.data import Embedded, embed, load_musique, split_by_component, with_own_passages  # noqa: E402
+from featherhop.encoder import compute_dtype  # noqa: E402
+from featherhop.loss import set_covering_loss  # noqa: E402
+from featherhop.metrics import recall_and_coverage  # noqa: E402
+from featherhop.search import branch_scores, multi_hop_search  # noqa: E402
+from featherhop.states import State, gold_prefix_states, joined_question_states, rollout_states, single_hop_states  # noqa: E402
 
 N_NEGATIVES, NEGATIVE_POOL, N_CANDIDATES = 15, 100, 26  # 26 = 3 targets + 4 gold + 4 read passages + 15 negatives
 
@@ -47,7 +47,7 @@ def candidates(state: State, mined: list[int]) -> tuple[list[int], int, int]:
     return row, len(state.targets), len(other)
 
 
-def train_step(model: L0Fork, batch: list[State], data: Embedded) -> dict[str, torch.Tensor]:
+def train_step(model: FeatherHop, batch: list[State], data: Embedded) -> dict[str, torch.Tensor]:
     device = data.doc_vecs.device
     history = torch.tensor([s.history for s in batch], dtype=torch.long, device=device)
     with torch.autocast(device.type, dtype=compute_dtype(device), enabled=device.type == "cuda"):
@@ -73,7 +73,7 @@ def train_step(model: L0Fork, batch: list[State], data: Embedded) -> dict[str, t
     )
 
 
-def validate(model: L0Fork, data: Embedded, batch_size: int = 48) -> tuple[float, float]:
+def validate(model: FeatherHop, data: Embedded, batch_size: int = 48) -> tuple[float, float]:
     rankings = []
     for k in range(0, len(data.questions), batch_size):
         texts = [q.text for q in data.questions[k : k + batch_size]]
@@ -85,7 +85,7 @@ def validate(model: L0Fork, data: Embedded, batch_size: int = 48) -> tuple[float
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--musique", required=True)
-    ap.add_argument("--out", type=Path, default=Path("checkpoints/l0fork.pt"))
+    ap.add_argument("--out", type=Path, default=Path("checkpoints/featherhop.pt"))
     ap.add_argument("--cache", type=Path, default=Path("data/cache"), help="where BGE-M3 vectors are stored")
     ap.add_argument("--epochs", type=int, default=6)
     ap.add_argument("--batch-size", type=int, default=16)
@@ -108,7 +108,7 @@ def main() -> None:
     val = embed(val_set, encoder, args.cache / f"{tag}_val_s{args.seed}.pt")
     print(f"train {len(train.questions)} questions, val {len(val.questions)}, {len(train.texts)} passages", flush=True)
 
-    model = L0Fork.from_pretrained()
+    model = FeatherHop.from_pretrained()
     heads = [p for n, p in model.named_parameters() if p.requires_grad and "lora_" not in n]
     lora = [p for n, p in model.named_parameters() if p.requires_grad and "lora_" in n]
     optimizer = torch.optim.AdamW([{"params": lora, "lr": args.lr}, {"params": heads, "lr": 2.5 * args.lr}],

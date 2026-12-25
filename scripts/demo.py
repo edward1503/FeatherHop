@@ -1,6 +1,6 @@
 """Ask one multi-hop question over a small JSON corpus and print what each hop found.
 
-    python scripts/demo.py --adapter checkpoints/l0fork.pt --corpus examples/films.json \\
+    python scripts/demo.py --adapter checkpoints/featherhop.pt --corpus examples/films.json \\
         --question "Which film has the director who died earlier, The Blue Lantern or Harbour of Salt?"
 """
 import argparse
@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from l0fork import FrozenEncoder, L0Fork, MultiHopRetriever  # noqa: E402
+from featherhop import FrozenEncoder, FeatherHop, MultiHopRetriever  # noqa: E402
 
 
 def main() -> None:
@@ -25,7 +25,7 @@ def main() -> None:
 
     passages = json.loads(Path(args.corpus).read_text(encoding="utf-8"))
     encoder = FrozenEncoder.from_pretrained()
-    retriever = MultiHopRetriever(L0Fork.from_pretrained(args.adapter), encoder, passages)
+    retriever = MultiHopRetriever(FeatherHop.from_pretrained(args.adapter), encoder, passages)
 
     plain = (encoder.encode_queries([args.question]) @ retriever.doc_vecs.T)[0].topk(min(args.top_k, len(passages)))
     print("BGE-M3, one search:")
@@ -33,7 +33,7 @@ def main() -> None:
         print(f"  {i}. {passages[row]['title']}")
 
     result = retriever.search([args.question], max_hops=args.hops, beams=args.beams, top_k=args.top_k)[0]
-    print("\nL0-Fork, hop by hop:")
+    print("\nFeatherHop, hop by hop:")
     for hop in sorted(result.trace, key=lambda h: (h.beam, h.hop)):
         print(f"  beam {hop.beam + 1}, hop {hop.hop}, branch {hop.branch}: {passages[hop.row]['title']} ({hop.score:.3f})")
     print("\nFinal ranking:")

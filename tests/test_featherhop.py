@@ -9,11 +9,11 @@ from transformers import BertConfig, BertModel, BertTokenizerFast
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from l0fork import FrozenEncoder, L0Fork, MultiHopRetriever  # noqa: E402
-from l0fork.data import Question  # noqa: E402
-from l0fork.loss import assign_branches, set_covering_loss  # noqa: E402
-from l0fork.metrics import recall_and_coverage  # noqa: E402
-from l0fork.states import next_state  # noqa: E402
+from featherhop import FrozenEncoder, FeatherHop, MultiHopRetriever  # noqa: E402
+from featherhop.data import Question  # noqa: E402
+from featherhop.loss import assign_branches, set_covering_loss  # noqa: E402
+from featherhop.metrics import recall_and_coverage  # noqa: E402
+from featherhop.states import next_state  # noqa: E402
 
 WORDS = "who directed the film dune born in paris is a city nolan inception london of and what where".split()
 D = 32
@@ -33,7 +33,7 @@ def backbone():
 
 
 def make_model(tokenizer, **kwargs):
-    return L0Fork(backbone(), tokenizer, fork_layer=2, lora_r=4, max_len=64, max_len_query=16, **kwargs).eval()
+    return FeatherHop(backbone(), tokenizer, fork_layer=2, lora_r=4, max_len=64, max_len_query=16, **kwargs).eval()
 
 
 def test_without_lora_every_branch_equals_the_frozen_encoder(tokenizer):

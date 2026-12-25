@@ -10,7 +10,7 @@ from pathlib import Path
 import torch
 from torch import Tensor
 
-from l0fork.encoder import FrozenEncoder, passage_text
+from featherhop.encoder import FrozenEncoder, passage_text
 
 REFERENCE = re.compile(r"#(\d+)")
 

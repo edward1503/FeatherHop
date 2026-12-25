@@ -7,10 +7,10 @@ import numpy as np
 import torch
 from torch import Tensor
 
-from l0fork.data import Embedded, Question
-from l0fork.encoder import FrozenEncoder
-from l0fork.model import L0Fork
-from l0fork.search import multi_hop_search
+from featherhop.data import Embedded, Question
+from featherhop.encoder import FrozenEncoder
+from featherhop.model import FeatherHop
+from featherhop.search import multi_hop_search
 
 JOINERS = ("{} Also, {}", "Both questions: {} And {}", "{} In addition, {}")
 
@@ -52,7 +52,7 @@ def gold_prefix_states(data: Embedded, hard_repeat: int = 2) -> list[State]:
     return states
 
 
-def rollout_states(model: L0Fork, data: Embedded, max_hops: int = 4, batch_size: int = 48) -> list[State]:
+def rollout_states(model: FeatherHop, data: Embedded, max_hops: int = 4, batch_size: int = 48) -> list[State]:
     """States the current model really reaches, wrong passages included."""
     states = []
     for start in range(0, len(data.questions), batch_size):

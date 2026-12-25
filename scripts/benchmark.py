@@ -1,6 +1,6 @@
 """Time the index build and single questions (batch size 1), with the peak GPU memory.
 
-    python scripts/benchmark.py --adapter checkpoints/l0fork.pt --dataset 2wikimultihopqa
+    python scripts/benchmark.py --adapter checkpoints/featherhop.pt --dataset 2wikimultihopqa
 """
 import argparse
 import statistics
@@ -12,8 +12,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from l0fork import FrozenEncoder, L0Fork, MultiHopRetriever  # noqa: E402
-from l0fork.data import load_hipporag  # noqa: E402
+from featherhop import FrozenEncoder, FeatherHop, MultiHopRetriever  # noqa: E402
+from featherhop.data import load_hipporag  # noqa: E402
 
 
 def main() -> None:
@@ -27,7 +27,7 @@ def main() -> None:
         ap.error("this benchmark needs a CUDA GPU")
 
     data = load_hipporag(args.data, args.dataset)
-    encoder, model = FrozenEncoder.from_pretrained(), L0Fork.from_pretrained(args.adapter)
+    encoder, model = FrozenEncoder.from_pretrained(), FeatherHop.from_pretrained(args.adapter)
     trained = model.adapter_state_dict()
     print(f"{torch.cuda.get_device_name()}, {len(data.passages)} passages")
     print(f"trained weights: {sum(v.numel() for v in trained.values()) / 1e6:.2f}M")
@@ -46,8 +46,8 @@ def main() -> None:
         (encoder.encode_queries([question]) @ retriever.doc_vecs.T).topk(5).indices.tolist()
 
     runs = {"BGE-M3, one search": plain,
-            "L0-Fork, 1 beam": lambda q: retriever.search([q], beams=1),
-            "L0-Fork, 2 beams": lambda q: retriever.search([q], beams=2)}
+            "FeatherHop, 1 beam": lambda q: retriever.search([q], beams=1),
+            "FeatherHop, 2 beams": lambda q: retriever.search([q], beams=2)}
     torch.cuda.reset_peak_memory_stats()
     for name, run in runs.items():
         times = []

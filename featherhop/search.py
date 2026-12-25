@@ -7,8 +7,8 @@ from typing import Sequence
 import torch
 from torch import Tensor
 
-from l0fork.encoder import FrozenEncoder, compute_dtype, passage_text
-from l0fork.model import L0Fork
+from featherhop.encoder import FrozenEncoder, compute_dtype, passage_text
+from featherhop.model import FeatherHop
 
 BLOCKED = -1e4
 
@@ -35,7 +35,7 @@ def branch_scores(out: dict[str, Tensor], doc_vecs: Tensor) -> Tensor:
 
 
 @torch.no_grad()
-def multi_hop_search(model: L0Fork, questions: Sequence[str], q0: Tensor, doc_vecs: Tensor, doc_texts: Sequence[str],
+def multi_hop_search(model: FeatherHop, questions: Sequence[str], q0: Tensor, doc_vecs: Tensor, doc_texts: Sequence[str],
                      *, max_hops: int = 4, beams: int = 2, halt_tau: float | None = None,
                      top_k: int = 20) -> list[Result]:
     """Run one batch of questions. A passage scores max over branches of <q_m, d> + b_m.
@@ -107,7 +107,7 @@ def multi_hop_search(model: L0Fork, questions: Sequence[str], q0: Tensor, doc_ve
 class MultiHopRetriever:
     """Convenience wrapper: embed a corpus once with frozen BGE-M3, then ask multi-hop questions."""
 
-    def __init__(self, model: L0Fork, encoder: FrozenEncoder, passages: Sequence[dict]):
+    def __init__(self, model: FeatherHop, encoder: FrozenEncoder, passages: Sequence[dict]):
         self.model, self.encoder = model, encoder
         self.passages = list(passages)
         self.texts = [passage_text(p) for p in self.passages]

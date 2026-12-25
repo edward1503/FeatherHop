@@ -1,4 +1,4 @@
-"""L0-Fork: one shared frozen stem, K LoRA branches, one query vector per branch.
+"""FeatherHop: one shared frozen stem, K LoRA branches, one query vector per branch.
 
     [question ; passages read so far]
         -> layers 0..11   frozen, run once, no gradient
@@ -18,7 +18,7 @@ import torch.nn.functional as F
 from torch import Tensor
 from torch.utils.checkpoint import checkpoint
 
-from l0fork.encoder import MODEL_ID, default_device, load_backbone
+from featherhop.encoder import MODEL_ID, default_device, load_backbone
 
 LORA_TARGETS = ("query", "key", "value", "attention.output.dense")
 
@@ -71,7 +71,7 @@ def run_layer(layer: nn.Module, h: Tensor, mask: Tensor, training: bool = False)
     return layer.output(layer.intermediate(out), out)
 
 
-class L0Fork(nn.Module):
+class FeatherHop(nn.Module):
     def __init__(
         self,
         backbone: nn.Module,
@@ -122,7 +122,7 @@ class L0Fork(nn.Module):
     # ---- loading and saving -------------------------------------------------------------------
     @classmethod
     def from_pretrained(cls, adapter_path: str | None = None, *, model_id: str = MODEL_ID,
-                        device: torch.device | None = None, **kwargs) -> "L0Fork":
+                        device: torch.device | None = None, **kwargs) -> "FeatherHop":
         device = device or default_device()
         model = cls(*load_backbone(model_id, device), **kwargs).to(device)
         if adapter_path is not None:
@@ -146,7 +146,7 @@ class L0Fork(nn.Module):
     def device(self) -> torch.device:
         return self.repulsion_mlp[0].weight.device
 
-    def train(self, mode: bool = True) -> "L0Fork":
+    def train(self, mode: bool = True) -> "FeatherHop":
         super().train(mode)
         self.backbone.embeddings.eval()  # the stem stays deterministic
         self.backbone.encoder.layer[: self.fork_layer].eval()

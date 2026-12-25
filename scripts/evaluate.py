@@ -1,6 +1,6 @@
 """Evaluate an adapter on the HippoRAG 2 question sets, next to plain BGE-M3.
 
-    python scripts/evaluate.py --adapter checkpoints/l0fork.pt --data data/hipporag --datasets 2wikimultihopqa
+    python scripts/evaluate.py --adapter checkpoints/featherhop.pt --data data/hipporag --datasets 2wikimultihopqa
 """
 import argparse
 import json
@@ -10,9 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from l0fork import FrozenEncoder, L0Fork, MultiHopRetriever  # noqa: E402
-from l0fork.data import load_hipporag  # noqa: E402
-from l0fork.metrics import recall_and_coverage  # noqa: E402
+from featherhop import FrozenEncoder, FeatherHop, MultiHopRetriever  # noqa: E402
+from featherhop.data import load_hipporag  # noqa: E402
+from featherhop.metrics import recall_and_coverage  # noqa: E402
 
 
 def report(name: str, rankings, questions) -> dict:
@@ -38,7 +38,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, help="optional JSON file for the results")
     args = ap.parse_args()
 
-    encoder, model = FrozenEncoder.from_pretrained(), L0Fork.from_pretrained(args.adapter)
+    encoder, model = FrozenEncoder.from_pretrained(), FeatherHop.from_pretrained(args.adapter)
     results = {}
     for name in args.datasets:
         data = load_hipporag(args.data, name)
@@ -50,7 +50,7 @@ def main() -> None:
         found = retriever.search(texts, max_hops=args.hops, beams=args.beams, halt_tau=args.halt_tau)
         seconds = time.time() - start
         results[name] = {"bge-m3": report("BGE-M3, one search", plain, data.questions),
-                         "l0-fork": report("L0-Fork", [r.rows for r in found], data.questions),
+                         "featherhop": report("FeatherHop", [r.rows for r in found], data.questions),
                          "hops": sum(r.hops_used for r in found) / len(found)}
         print(f"  {seconds:.0f}s for {len(texts)} questions, {results[name]['hops']:.2f} hops on average", flush=True)
     if args.out:

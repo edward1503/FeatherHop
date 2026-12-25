@@ -2,7 +2,7 @@
 
 Inference-only ablation on a trained adapter. Switching a branch off is not the same as training without it.
 
-    python scripts/branch_usage.py --adapter checkpoints/l0fork.pt --dataset 2wikimultihopqa --kind bridge_comparison
+    python scripts/branch_usage.py --adapter checkpoints/featherhop.pt --dataset 2wikimultihopqa --kind bridge_comparison
 """
 import argparse
 import sys
@@ -11,10 +11,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import l0fork.search as search  # noqa: E402
-from l0fork import FrozenEncoder, L0Fork, MultiHopRetriever  # noqa: E402
-from l0fork.data import load_hipporag  # noqa: E402
-from l0fork.metrics import recall_and_coverage  # noqa: E402
+import featherhop.search as search  # noqa: E402
+from featherhop import FrozenEncoder, FeatherHop, MultiHopRetriever  # noqa: E402
+from featherhop.data import load_hipporag  # noqa: E402
+from featherhop.metrics import recall_and_coverage  # noqa: E402
 
 all_branches = search.branch_scores
 
@@ -43,7 +43,7 @@ def main() -> None:
     questions = [q for q in data.questions if args.kind in (None, q.kind)]
     if args.limit:
         questions = questions[:: max(1, len(questions) // args.limit)][: args.limit]
-    retriever = MultiHopRetriever(L0Fork.from_pretrained(args.adapter), FrozenEncoder.from_pretrained(), data.passages)
+    retriever = MultiHopRetriever(FeatherHop.from_pretrained(args.adapter), FrozenEncoder.from_pretrained(), data.passages)
     golds = [q.gold for q in questions]
     print(f"{args.dataset} {args.kind or 'all types'}: {len(questions)} questions")
     for name, rule in (("all branches", all_branches), ("branch 0 only after hop 1", main_only_after_hop1),
