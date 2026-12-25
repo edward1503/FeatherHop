@@ -1,0 +1,17 @@
+2wikimultihopqa
+NVIDIA GeForce RTX 5060 Ti, 6119 passages
+trained weights: 5.11M
+index build: 12 s
+BGE-M3, one search   median 15 ms per question
+L0-Fork, 1 beam      median 130 ms per question
+L0-Fork, 2 beams     median 217 ms per question
+peak GPU memory while searching: 2.4 GB (two copies of BGE-M3)
+
+musique
+NVIDIA GeForce RTX 5060 Ti, 11656 passages
+trained weights: 5.11M
+index build: 28 s
+BGE-M3, one search   median 15 ms per question
+L0-Fork, 1 beam      median 127 ms per question
+L0-Fork, 2 beams     median 213 ms per question
+peak GPU memory while searching: 2.4 GB (two copies of BGE-M3)

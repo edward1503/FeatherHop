@@ -1,0 +1,24 @@
+2wikimultihopqa bridge_comparison: 235 questions
+  all branches               R@5 92.23  C@5 73.62
+    beam 1 hop 1: branch 0 3.0%  branch 1 0.0%  branch 2 97.0%
+    beam 1 hop 2: branch 0 100.0%  branch 1 0.0%  branch 2 0.0%
+    beam 1 hop 3: branch 0 100.0%  branch 1 0.0%  branch 2 0.0%
+    beam 1 hop 4: branch 0 100.0%  branch 1 0.0%  branch 2 0.0%
+    beam 2 hop 1: branch 0 96.2%  branch 1 0.9%  branch 2 3.0%
+    beam 2 hop 2: branch 0 97.0%  branch 1 0.0%  branch 2 3.0%
+    beam 2 hop 3: branch 0 100.0%  branch 1 0.0%  branch 2 0.0%
+    beam 2 hop 4: branch 0 100.0%  branch 1 0.0%  branch 2 0.0%
+  branch 0 only after hop 1  R@5 92.23  C@5 73.62
+  branch 0 only              R@5 95.74  C@5 84.26
+musique all types: 400 questions
+  all branches               R@5 73.83  C@5 46.25
+    beam 1 hop 1: branch 0 2.0%  branch 1 1.8%  branch 2 96.2%
+    beam 1 hop 2: branch 0 96.8%  branch 1 2.5%  branch 2 0.8%
+    beam 1 hop 3: branch 0 99.2%  branch 1 0.2%  branch 2 0.5%
+    beam 1 hop 4: branch 0 99.8%  branch 1 0.0%  branch 2 0.2%
+    beam 2 hop 1: branch 0 91.5%  branch 1 5.2%  branch 2 3.2%
+    beam 2 hop 2: branch 0 64.8%  branch 1 2.0%  branch 2 33.2%
+    beam 2 hop 3: branch 0 99.2%  branch 1 0.0%  branch 2 0.8%
+    beam 2 hop 4: branch 0 100.0%  branch 1 0.0%  branch 2 0.0%
+  branch 0 only after hop 1  R@5 73.81  C@5 46.00
+  branch 0 only              R@5 70.90  C@5 44.50

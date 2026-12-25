@@ -1,11 +1,27 @@
-# L0-Fork: a query adapter for multi-hop retrieval
+# L0-Fork: a lightweight framework for multi-hop retrieval
 
 Some questions need several documents, and the second one can only be found after reading the first. L0-Fork
-adds that ability to an existing [BGE-M3](https://huggingface.co/BAAI/bge-m3) vector index. The index is not
-rebuilt and no LLM is called. Only a small adapter on the query side is trained (5.1M weights, about 20 MB).
+adds that ability to an existing [BGE-M3](https://huggingface.co/BAAI/bge-m3) vector index with a 5.1M-parameter
+adapter on the query side. The index is not rebuilt, and no LLM is called when indexing or searching.
 
-**Why it is useful:** its average recall matches HippoRAG 2, which spends 12.2M tokens of a 70B LLM to index one
-11,656-passage corpus. L0-Fork spends none, and answers in about 0.2 s with 2.4 GB of memory on a consumer GPU.
+| | L0-Fork | [HippoRAG 2](https://arxiv.org/abs/2502.14802) (published) |
+|---|---|---|
+| Average R@5 on three benchmarks | **87.5** | 87.1 |
+| LLM tokens to index 11,656 passages | **0** | 12.2M |
+| Time to index them | **28 s** on one RTX 5060 Ti | 99.5 min on four H100s |
+| Models used to search | 0.6B encoder + 5.1M adapter | 7B encoder + 70B LLM |
+
+A question takes about 0.2 s and 2.4 GB of GPU memory on that consumer card.
+
+## Contributions
+
+1. **A lightweight multi-hop framework.** One small encoder and one 20 MB adapter reach the average recall of a
+   system built on a 70B LLM, with no LLM tokens, no graph and no new index.
+2. **A shared-stem design.** The question and the evidence are read together from the first layer. The lower half of
+   the encoder runs once and only the upper half forks into three LoRA branches, which saves a third of the layer
+   passes that three separate encoders would need.
+3. **An open look at what matters.** The branches can be switched off one by one, and the results are reported even
+   where they [do not favour the design](#do-the-three-branches-help).
 
 ![The L0-Fork method](figures/method.png)
 
@@ -37,6 +53,8 @@ passages in the top 5. C@5 is the share of questions with *all* gold passages in
 These come from this code and **one training seed**. The adapter was trained with the original research code. On
 identical inputs (96 two-chain questions) this repository gives the same top 5 as that code, and the query vectors and
 loss match too. The training script here has only been run as a short smoke test, not to the end.
+
+The logs are in [`results/`](results).
 
 ## Accuracy against cost
 
@@ -72,8 +90,8 @@ Measured with `scripts/benchmark.py` on an RTX 5060 Ti 16 GB, MuSiQue corpus, on
 - **Half the network is shared.** The three branches run layers 0–11 once, so one hop costs 48 layer passes instead
   of the 72 that three separate encoders would need.
 
-**What it does not claim.** The most accurate systems here still use an LLM to build the index. OPST is just as
-light and very close on MuSiQue, so the zero-token setup is not new by itself.
+**What it does not claim.** The most accurate systems here still use an LLM to build the index. A query-side adapter
+with no LLM tokens is not new by itself: OPST works that way too and is very close on MuSiQue.
 
 ## Do the three branches help?
 

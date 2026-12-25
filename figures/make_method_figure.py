@@ -43,7 +43,7 @@ def text(x, y, s, size=10.5, color=MUTED, **kw):
     ax.text(x, y, s, size=size, color=color, **{"va": "center", **kw})
 
 
-text(4, 88, "L0-Fork: multi-hop retrieval without touching the index", 19, INK, weight="bold")
+text(4, 88, "L0-Fork: a lightweight framework for multi-hop retrieval", 19, INK, weight="bold")
 box(97, 86.6, 3, 2.6, fill=FROZEN)
 text(101, 87.9, "frozen BGE-M3")
 box(114, 86.6, 3, 2.6, fill=TRAINED, edge=TRAINED_EDGE)

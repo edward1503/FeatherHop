@@ -1,0 +1,12 @@
+musique: 1000 questions, 11656 passages
+  BGE-M3, one search    R@5 53.75  C@5 19.80  R@10 61.86  C@10 28.60
+  L0-Fork                R@5 74.84  C@5 49.10  R@10 80.89  C@10 59.10
+  179s for 1000 questions, 4.00 hops on average
+2wikimultihopqa: 1000 questions, 6119 passages
+  BGE-M3, one search    R@5 71.25  C@5 41.60  R@10 74.42  C@10 46.60  two-chain C@5 0.43
+  L0-Fork                R@5 94.22  C@5 85.90  R@10 96.12  C@10 90.60  two-chain C@5 73.62
+  230s for 1000 questions, 4.00 hops on average
+hotpotqa: 1000 questions, 9811 passages
+  BGE-M3, one search    R@5 85.20  C@5 72.00  R@10 90.15  C@10 81.30
+  L0-Fork                R@5 93.30  C@5 88.60  R@10 95.70  C@10 92.30
+  157s for 1000 questions, 4.00 hops on average
